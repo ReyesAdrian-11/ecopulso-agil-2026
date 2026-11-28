@@ -2,7 +2,7 @@
 
 **Proyecto:** EcoPulso (IS-505)  
 **Unidad:** 4 — Portafolio de Modelado  
-**Rama:** `feature/alertas-linea-base`
+**Rama:** `integracion/ecopulso`
 
 ## 1. Alcance y decisiones de modelado
 
@@ -45,21 +45,29 @@ classDiagram
     }
 
     class LecturaConsumo {
-        +UUID id
-        +String unidad
-        +Date fecha
-        +Decimal consumo
-        +UUID espacioId
-        +validarConsumoNoNegativo() Boolean
-        +validarClaveUnica() Boolean
+        +String ID
+        +String Espacio
+        +time.Time Fecha
+        +*float64 Valor
+        +String Unidad
     }
+
+    class consumo {
+        +ValidarLectura()
+        +ValidarLecturas()
+        +EsDatoFaltante()
+        +CalcularLineaBase()
+        +ErrConsumoNegativo
+    }
+
+    consumo ..> LecturaConsumo : funciones públicas del paquete
 
     class ReglaAlerta {
         +UUID id
         +String unidad
         +Decimal umbralSemanal
         +Boolean activa
-        +UUID espacioId
+        +String Espacio
         +validarUmbral() Boolean
         +evaluarUmbral(totalSemanal: Decimal, semana: String) Boolean
     }
@@ -129,15 +137,16 @@ sequenceDiagram
 
     UI->>IC: Enviar lecturas (manual/CSV)
     IC->>CS: validarEstructuraYFormato(lecturas)
-    CS->>DB: consultarDuplicados(unidad, fecha, espacio)
-    DB-->>CS: duplicados encontrados / ninguno
+    CS->>CS: ValidarLecturas(lecturas)
+    loop Por cada lectura
+        CS->>CS: ValidarLectura(lectura)
+    end
 
     alt Lectura negativa o duplicada
         CS-->>IC: ErrorValidacion(fila, motivo)
         IC-->>UI: Rechazar fila y mostrar causa
         Note over CS,DB: No se persiste ninguna fila inválida
     else Lecturas válidas
-        CS->>CS: validarConsumoNoNegativo()
         CS->>DB: guardarLecturasValidas(lecturas)
         DB-->>CS: Lecturas persistidas
         CS->>AE: evaluarSemana(espacio, unidad, semana)
@@ -196,7 +205,7 @@ flowchart LR
     end
 
     subgraph EP["Carril: EcoPulso"]
-        E1["Validar formato, negativos y duplicados"]
+        E1["ValidarLectura() y ValidarLecturas(): valores, unidades y duplicados"]
         G1{"¿Datos válidos?"}
         E2["Persistir lecturas válidas"]
         E3["Calcular semana por unidad"]
@@ -257,6 +266,21 @@ C4Container
 ```
 
 ## 7. Trazabilidad con el MVP
+
+La correspondencia del código Go implementado en `src/consumo.go` con el
+diagrama UML es 1:1 para el núcleo de lecturas:
+
+| Código Go | Representación en UML |
+|---|---|
+| `LecturaConsumo` con `ID`, `Espacio`, `Fecha`, `Valor`, `Unidad` | Clase `LecturaConsumo` con los mismos atributos |
+| `ValidarLectura` y `ValidarLecturas` | Funciones públicas del paquete `consumo` |
+| `EsDatoFaltante` | Función pública del paquete `consumo` |
+| `CalcularLineaBase` | Función pública del paquete `consumo` |
+
+`Valor` es `*float64`: `nil` representa una lectura faltante y `0.0` un consumo
+medido. El paquete devuelve `ErrConsumoNegativo` para rechazar valores menores
+que cero. Las clases de alertas, retos y espacios que aún no existen en Go se
+mantienen como parte del modelo de dominio proyectado.
 
 | Elemento modelado | Historias relacionadas |
 |---|---|
