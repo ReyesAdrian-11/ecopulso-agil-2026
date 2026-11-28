@@ -1,0 +1,16 @@
+{
+  "name": "ecopulso-web",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Observatorio de consumo y retos sostenibles para EcoPulso IS-505",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.mjs",
+    "dev": "node --env-file-if-exists=.env --watch server.mjs",
+    "test": "node --test tests/*.test.js",
+    "build": "node scripts/build.mjs"
+  }
+}

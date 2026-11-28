@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#eff4eb">
+    <meta name="description" content="EcoPulso hace visibles los patrones de consumo de aulas y laboratorios.">
+    <title>EcoPulso — Consumo consciente</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="#inicio" aria-label="EcoPulso, inicio">
+        <span class="brand-mark" aria-hidden="true">e</span>
+        <span>eco<span class="brand-light">pulso</span></span>
+      </a>
+      <nav class="main-nav" aria-label="Navegación principal">
+        <a href="#panel">Panel</a>
+        <a href="#importar">Cargar lecturas</a>
+        <a href="#retos">Retos</a>
+      </nav>
+      <div class="topbar-status"><span class="status-dot"></span> Observatorio activo</div>
+    </header>
+
+    <main id="inicio" class="page-shell">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <p class="eyebrow">OBSERVATORIO DE CONSUMO · IS-505</p>
+          <h1 id="hero-title">Pequeños cambios.<br><span>Un campus más consciente.</span></h1>
+          <p class="hero-description">Mira cómo usan energía y agua nuestros espacios, detecta excesos a tiempo y convierte los datos en retos compartidos.</p>
+          <a class="button button-dark" href="#panel">Explorar el panel <span aria-hidden="true">↘</span></a>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="orbit orbit-one"></div>
+          <div class="orbit orbit-two"></div>
+          <div class="leaf-shape leaf-large"></div>
+          <div class="leaf-shape leaf-small"></div>
+          <div class="art-sun"></div>
+          <span class="art-caption">medir · comprender · actuar</span>
+        </div>
+      </section>
+
+      <section id="panel" class="section-block" aria-labelledby="panel-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">DATOS PARA DECIDIR</p>
+            <h2 id="panel-title">Pulso de los espacios</h2>
+            <p class="section-subtitle">Compara la semana con su línea base y revisa qué necesita atención.</p>
+          </div>
+          <div class="filters">
+            <label>Espacio
+              <select id="spaceFilter" aria-label="Filtrar por espacio">
+                <option value="Todos">Todos los espacios</option>
+              </select>
+            </label>
+            <label>Semana
+              <input id="weekFilter" type="week" aria-label="Seleccionar semana">
+            </label>
+          </div>
+        </div>
+
+        <div id="overviewCards" class="overview-grid" aria-live="polite">
+          <article class="overview-card"><span class="overview-label">Lecturas registradas</span><strong id="readingCount">—</strong><span class="overview-note">en la semana seleccionada</span></article>
+          <article class="overview-card"><span class="overview-label">Alertas activas</span><strong id="alertCount">—</strong><span class="overview-note">por encima del umbral</span></article>
+          <article class="overview-card"><span class="overview-label">Espacios observados</span><strong id="spaceCount">—</strong><span class="overview-note">aulas y laboratorios</span></article>
+        </div>
+
+        <div class="panel-grid">
+          <section class="surface alert-surface" aria-labelledby="alerts-title">
+            <div class="surface-heading">
+              <div><p class="eyebrow">REVISIÓN SEMANAL</p><h3 id="alerts-title">Alertas y línea base</h3></div>
+              <span id="weekLabel" class="period-pill">—</span>
+            </div>
+            <div id="alertList" class="alert-list" aria-live="polite">
+              <p class="muted">Cargando lecturas…</p>
+            </div>
+          </section>
+
+          <section class="surface quality-surface" aria-labelledby="quality-title">
+            <div class="surface-heading">
+              <div><p class="eyebrow">CALIDAD DEL DATO</p><h3 id="quality-title">Cobertura de lecturas</h3></div>
+              <span class="quality-icon" aria-hidden="true">↗</span>
+            </div>
+            <div id="coverageList" class="coverage-list" aria-live="polite"></div>
+            <div id="importQuality" class="quality-note"></div>
+          </section>
+        </div>
+
+        <section class="surface readings-surface" aria-labelledby="readings-title">
+          <div class="surface-heading">
+            <div><p class="eyebrow">REGISTRO RECIENTE</p><h3 id="readings-title">Lecturas del periodo</h3></div>
+            <span id="readingPeriod" class="muted">—</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Fecha</th><th>Espacio</th><th>Recurso</th><th class="number-cell">Consumo</th><th>Estado</th></tr></thead>
+              <tbody id="readingRows"><tr><td colspan="5" class="empty-cell">Cargando…</td></tr></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <section id="importar" class="section-block import-section" aria-labelledby="import-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">INGESTA SENCILLA</p>
+            <h2 id="import-title">Carga nuevas lecturas</h2>
+            <p class="section-subtitle">Sube un CSV; EcoPulso valida valores, unidades y duplicados antes de guardar.</p>
+          </div>
+          <a class="text-link" href="/api/ejemplo.csv" download>Descargar CSV de ejemplo <span aria-hidden="true">↗</span></a>
+        </div>
+
+        <form id="csvForm" class="upload-card">
+          <label class="upload-drop" for="csvFile">
+            <span class="upload-icon" aria-hidden="true">↑</span>
+            <span class="upload-title">Selecciona tu archivo CSV</span>
+            <span class="upload-hint">Encabezados: unidad, fecha, espacio, consumo · Máximo 5 MB</span>
+            <input id="csvFile" name="csvFile" type="file" accept=".csv,text/csv" required>
+          </label>
+          <div class="upload-actions">
+            <p id="uploadStatus" class="form-status" role="status">Las filas inválidas se mostrarán con su número y motivo.</p>
+            <button class="button button-green" type="submit">Validar e importar</button>
+          </div>
+          <ul id="uploadErrors" class="upload-errors" aria-live="polite"></ul>
+        </form>
+      </section>
+
+      <section id="retos" class="section-block challenge-section" aria-labelledby="challenge-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">ACCIÓN COLECTIVA</p>
+            <h2 id="challenge-title">Retos de ahorro</h2>
+            <p class="section-subtitle">Cada acción suma. Registra una idea y sigue el avance de tu espacio.</p>
+          </div>
+          <span class="challenge-mark" aria-hidden="true">✳</span>
+        </div>
+        <div class="surface readings-surface">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Reto</th><th>Espacio</th><th>Meta</th><th>Acciones</th><th>Estado</th></tr></thead>
+              <tbody id="challengeRows"><tr><td colspan="5" class="empty-cell">Cargando retos…</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+        <form id="actionForm" class="action-form">
+          <label>Reto
+            <select id="challengeSelect" required><option value="">Selecciona un reto</option></select>
+          </label>
+          <label>Fecha
+            <input id="actionDate" type="date" required>
+          </label>
+          <label class="action-description">Acción realizada
+            <input id="actionDescription" type="text" maxlength="300" placeholder="Ej.: revisar los equipos al terminar la clase" required>
+          </label>
+          <button class="button button-dark" type="submit">Registrar acción</button>
+          <p id="actionStatus" class="form-status" role="status"></p>
+        </form>
+      </section>
+
+      <footer class="page-footer">
+        <a class="brand footer-brand" href="#inicio"><span class="brand-mark" aria-hidden="true">e</span><span>eco<span class="brand-light">pulso</span></span></a>
+        <span>Datos simulados para el MVP · Proyecto IS-505</span>
+        <a href="#inicio" class="back-top">Volver arriba ↑</a>
+      </footer>
+    </main>
+  </body>
+</html>

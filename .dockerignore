@@ -1,0 +1,9 @@
+.git
+.env
+node_modules
+tests
+docs
+.github
+*.go
+go.mod
+go.sum
