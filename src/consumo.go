@@ -27,6 +27,8 @@ var (
 	ErrSinLecturas = errors.New("no hay lecturas registradas para calcular la línea base")
 	// ErrUnidadesMixtas indica que una serie contiene unidades incompatibles.
 	ErrUnidadesMixtas = errors.New("no se puede calcular una línea base con unidades distintas")
+	// ErrLecturaDuplicada indica que se repite unidad, fecha y espacio.
+	ErrLecturaDuplicada = errors.New("lectura duplicada para la misma unidad, fecha y espacio")
 )
 
 // LecturaConsumo representa una lectura de consumo asociada a un espacio y fecha.
@@ -59,6 +61,34 @@ func ValidarLectura(lectura LecturaConsumo) error {
 	}
 	if !unidadValida(lectura.Unidad) {
 		return fmt.Errorf("%w: %q", ErrUnidadInvalida, lectura.Unidad)
+	}
+
+	return nil
+}
+
+// ValidarLecturas valida una colección y rechaza claves repetidas de unidad, fecha y espacio.
+func ValidarLecturas(lecturas []LecturaConsumo) error {
+	type claveLectura struct {
+		unidad  string
+		fecha   string
+		espacio string
+	}
+
+	indices := make(map[claveLectura]int, len(lecturas))
+	for indice, lectura := range lecturas {
+		if err := ValidarLectura(lectura); err != nil {
+			return fmt.Errorf("lectura %d (%s): %w", indice, lectura.ID, err)
+		}
+
+		clave := claveLectura{
+			unidad:  lectura.Unidad,
+			fecha:   lectura.Fecha.Format("2006-01-02"),
+			espacio: lectura.Espacio,
+		}
+		if indiceAnterior, existe := indices[clave]; existe {
+			return fmt.Errorf("%w: índices %d y %d", ErrLecturaDuplicada, indiceAnterior, indice)
+		}
+		indices[clave] = indice
 	}
 
 	return nil
