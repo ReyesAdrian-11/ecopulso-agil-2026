@@ -31,4 +31,5 @@ jobs:
           push: true
           tags: |
             ${{ secrets.ACR_LOGIN_SERVER }}/ecopulso:latest
+            ${{ secrets.ACR_LOGIN_SERVER }}/ecopulso:1.0.0
             ${{ secrets.ACR_LOGIN_SERVER }}/ecopulso:${{ github.sha }}
