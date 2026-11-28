@@ -113,7 +113,16 @@ td.number-cell { color: var(--ink); font-weight: 700; }
 .upload-drop input { max-width: 240px; min-height: auto; margin-top: 6px; border: 0; background: transparent; font-size: 10px; }
 .upload-actions { display: flex; align-items: center; justify-content: space-between; gap: 15px; padding: 13px 2px 0; }
 .form-status { margin: 0; color: var(--muted); font-size: 10px; line-height: 1.5; }
-.upload-errors { display: grid; gap: 4px; margin: 8px 0 0; padding-left: 18px; color: #8d3f32; font-size: 10px; }
+.upload-feedback { margin-top: 14px; padding: 13px 15px; border-left: 4px solid; border-radius: 8px; }
+.upload-feedback[hidden] { display: none; }
+.upload-feedback.success { border-color: #2e7d32; background: #e8f5e9; color: #1b5e20; }
+.upload-feedback.warning { border-color: #e65100; background: #fff3e0; color: #713900; }
+.upload-feedback.error { border-color: #c62828; background: #ffebee; color: #8e1717; }
+.upload-feedback.loading { border-color: #6c815f; background: #f1f4eb; color: #344b38; }
+.feedback-title { margin: 0; font-size: 12px; font-weight: 750; line-height: 1.5; }
+.feedback-detail { margin: 4px 0 0; font-size: 11px; line-height: 1.5; }
+.feedback-detail:empty { display: none; }
+.upload-errors { display: grid; gap: 5px; margin: 9px 0 0; padding-left: 20px; color: inherit; font-size: 11px; line-height: 1.45; }
 .upload-errors:empty { display: none; }
 
 .challenge-mark { color: #8cad62; font-size: 36px; }

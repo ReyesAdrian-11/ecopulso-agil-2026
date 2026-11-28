@@ -11,7 +11,9 @@ const elementos = {
   retoSelect: document.querySelector("#challengeSelect"),
   carga: document.querySelector("#csvForm"),
   archivo: document.querySelector("#csvFile"),
+  cargaFeedback: document.querySelector("#uploadFeedback"),
   cargaEstado: document.querySelector("#uploadStatus"),
+  cargaDetalle: document.querySelector("#uploadDetail"),
   cargaErrores: document.querySelector("#uploadErrors"),
   formularioAccion: document.querySelector("#actionForm"),
   fechaAccion: document.querySelector("#actionDate"),
@@ -155,15 +157,15 @@ function renderizarCalidad() {
 
 async function importarCSV(evento) {
   evento.preventDefault();
-  elementos.cargaErrores.replaceChildren();
   const archivo = elementos.archivo.files?.[0];
   if (!archivo) return;
   if (archivo.size > 5 * 1024 * 1024) {
-    elementos.cargaEstado.textContent = "El archivo supera el límite de 5 MB.";
+    mostrarResultadoIngesta("error", "✕ No se pudo procesar el archivo.", "El archivo supera el límite de 5 MB.");
     return;
   }
 
-  elementos.cargaEstado.textContent = "Validando archivo…";
+  mostrarResultadoIngesta("loading", "Validando archivo…", "Estamos revisando las lecturas del CSV.");
+  elementos.cargaFeedback.setAttribute("aria-busy", "true");
   try {
     const respuesta = await fetch("/api/lecturas/csv", {
       method: "POST",
@@ -172,16 +174,60 @@ async function importarCSV(evento) {
     });
     const resultado = await respuesta.json();
     if (!respuesta.ok && respuesta.status !== 422) throw new Error(resultado.error ?? "No se pudo importar el CSV.");
-    elementos.cargaEstado.textContent = `${resultado.importadas} lectura(s) importada(s), ${resultado.rechazadas} rechazada(s).`;
-    resultado.errores.slice(0, 8).forEach((error) => {
-      const item = document.createElement("li");
-      item.textContent = `Fila ${error.fila}: ${error.mensaje}`;
-      elementos.cargaErrores.append(item);
-    });
+    const errores = resultado.errores ?? [];
+    if (resultado.rechazadas === 0 && resultado.importadas > 0) {
+      mostrarResultadoIngesta(
+        "success",
+        `✓ ¡Ingesta exitosa! Se procesaron correctamente ${resultado.importadas} lectura(s).`,
+        "Las métricas del panel y las alertas semanales han sido actualizadas.",
+      );
+    } else if (resultado.rechazadas > 0) {
+      mostrarResultadoIngesta(
+        "warning",
+        `⚠ Ingesta completada con observaciones: ${resultado.importadas} lectura(s) importada(s), ${resultado.rechazadas} fila(s) rechazada(s).`,
+        "Revisa el detalle de cada fila rechazada; las lecturas válidas sí se conservaron.",
+        errores,
+      );
+    } else {
+      mostrarResultadoIngesta(
+        "error",
+        "⚠ No se encontraron lecturas para importar.",
+        "El CSV no contenía filas de datos.",
+      );
+    }
     elementos.carga.reset();
     await cargarDatos();
   } catch (error) {
-    elementos.cargaEstado.textContent = error.message;
+    mostrarResultadoIngesta("error", "✕ No se pudo completar la ingesta.", error.message);
+  } finally {
+    elementos.cargaFeedback.removeAttribute("aria-busy");
+  }
+}
+
+function mostrarResultadoIngesta(tipo, titulo, detalle, errores = []) {
+  elementos.cargaFeedback.className = `upload-feedback ${tipo}`;
+  elementos.cargaFeedback.hidden = false;
+  elementos.cargaEstado.textContent = titulo;
+  elementos.cargaDetalle.textContent = detalle;
+  elementos.cargaErrores.replaceChildren();
+
+  errores.forEach((error) => {
+    const item = document.createElement("li");
+    item.textContent = `Fila ${error.fila}: ${motivoRechazo(error)}`;
+    elementos.cargaErrores.append(item);
+  });
+}
+
+function motivoRechazo(error) {
+  switch (error.codigo) {
+    case "DUPLICADO":
+      return "Rechazada por duplicado (misma fecha, unidad y espacio).";
+    case "CONSUMO_NEGATIVO":
+      return "Rechazada por consumo negativo (< 0).";
+    case "VALOR_FALTANTE":
+      return "Rechazada por dato faltante.";
+    default:
+      return `Rechazada: ${error.mensaje ?? "motivo no especificado por el servidor."}`;
   }
 }
 

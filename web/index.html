@@ -119,10 +119,14 @@
             <input id="csvFile" name="csvFile" type="file" accept=".csv,text/csv" required>
           </label>
           <div class="upload-actions">
-            <p id="uploadStatus" class="form-status" role="status">Las filas inválidas se mostrarán con su número y motivo.</p>
+            <p class="form-status">Las filas inválidas se mostrarán con su número y motivo.</p>
             <button class="button button-green" type="submit">Validar e importar</button>
           </div>
-          <ul id="uploadErrors" class="upload-errors" aria-live="polite"></ul>
+          <div id="uploadFeedback" class="upload-feedback" role="status" aria-live="polite" hidden>
+            <p id="uploadStatus" class="feedback-title"></p>
+            <p id="uploadDetail" class="feedback-detail"></p>
+            <ul id="uploadErrors" class="upload-errors"></ul>
+          </div>
         </form>
       </section>
 
